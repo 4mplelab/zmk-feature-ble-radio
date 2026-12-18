@@ -1,0 +1,27 @@
+config ZMK_BLE_RADIO
+    bool "BLE radio settings: device name, transmit power, link strength"
+    depends on ZMK_BLE && ZMK_CUSTOM_SETTINGS
+    depends on BT_LL_SW_SPLIT
+    select BT_HCI_VS
+    select BT_CTLR_TX_PWR_DYNAMIC_CONTROL
+    select BT_CTLR_CONN_RSSI
+    help
+      Registers custom settings under "simplelab__ble_radio": the keyboard's
+      BLE name (central) and the transmit power (each half). On the central,
+      the "simplelab__ble_radio" Studio subsystem answers how strong each
+      link is (the host's and the split peripheral's), as measured here.
+      Needs Zephyr's own BLE controller (BT_LL_SW_SPLIT), as on nRF52.
+
+if ZMK_BLE_RADIO
+
+config ZMK_BLE_RADIO_TX_POWER_MIN
+    int "Lowest transmit power a client may choose (dBm)"
+    default -20
+    range -40 0
+    help
+      The highest is the build's CONFIG_BT_CTLR_TX_PWR_DBM, which is also the
+      default: a client can only lower the power the firmware was built (and
+      certified) for. The controller uses the nearest level at or below the
+      chosen one.
+
+endif
